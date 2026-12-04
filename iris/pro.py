@@ -2,11 +2,11 @@
 
 Iris is free and complete without Pro. A license key (saved in the key vault like any other key) adds:
   * no limit on connected accounts (the free plan has FREE_ACCOUNT_LIMIT),
-  * Iris AI included: the chat works without your own Claude key, within a monthly allowance,
+  * the advanced AI model in the chat, with your own Claude key (the AI is never paid by Iris: see HOSTED_AI below),
   * early access and the Inner Circle.
 
-How it works: the license is checked on the Pro server (PRO_URL). The answer is remembered in data/pro.json for a few days,
-so Pro keeps working while you are offline. The hosted AI is a thin relay on that same server: Iris sends the chat there with
+How it works: the license is bought on blackbaymarket.com and checked on the BLACKBAY license server (PRO_URL). The answer is
+remembered in data/pro.json for a few days, so Pro keeps working while you are offline. The hosted AI is a thin relay on that same server: Iris sends the chat there with
 the license key, the server adds the Claude key (which never leaves the server) and keeps count against the monthly allowance.
 
 Honest limit: this program is open, so the account limit is a convenience, not a lock. What a license really buys is the server side
@@ -23,10 +23,16 @@ from iris.config import DATA_DIR, PRO_FILE, PRO_URL, UPGRADE_URL
 
 FREE_ACCOUNT_LIMIT = 5
 
+# The AI always runs on the person's own Claude key. Pro lets them choose the advanced model; the free plan uses the fast one.
+# The old "AI included with Pro" relay (the Pro server paid for the chat, within an allowance) is switched off here.
+# Set this to True only if the Pro server offers the hosted AI again.
+HOSTED_AI = False
+
 # The free plan is deliberately small. Four things are free (Wallets and Stocks & commodities are not "providers", they are always free):
 #   1 Claude AI chat with your own key, 2 Kraken (the one free exchange: it serves the US, the EU and the UK), 3 wallets (public addresses), 4 stocks & commodities typed by hand.
 # Every other connection is listed in Connections behind a lock and needs Iris Pro. Change the set here to move something.
 FREE_PROVIDERS = frozenset({"pro", "anthropic", "kraken"})
+LICENSE_PREFIX = "IR"            # Iris license codes start with this (IRP = Iris Pro, one-time)
 CACHE_SECONDS = 600              # how long a good answer is reused before asking the server again
 OFFLINE_DAYS = 7                 # how long Pro keeps working when the server cannot be reached
 
@@ -69,7 +75,7 @@ def _write_file(d: dict) -> None:
 
 
 def _active_status(server: dict, offline: bool = False) -> dict:
-    return {"plan": "pro", "active": True, "reason": "", "expires": server.get("expires"), "ai": server.get("ai"),
+    return {"plan": "pro", "active": True, "reason": "", "expires": server.get("expires"), "ai": server.get("ai") if HOSTED_AI else None,
             "offline": offline, "account_limit": None, "upgrade_url": None, "name": server.get("name"), "devices": server.get("devices")}
 
 
@@ -121,18 +127,20 @@ def _headers() -> dict:
 
 
 def _ask_server(key: str) -> dict:
-    try:
-        return net.post(PRO_URL + "/license/status", json={"key": key}, headers=_headers(), retries=1)
-    except net.ApiError as e:
-        if str(e).startswith("HTTP 403"):            # e.g. the license is already used on its maximum number of devices: show the server's own words
-            try:
-                r = net._client.post(PRO_URL + "/license/status", json={"key": key}, headers=_headers())
-                reason = (r.json() or {}).get("reason")
-                if reason:
-                    return {"valid": False, "reason": str(reason)}
-            except Exception:  # noqa: BLE001
-                pass
-        raise
+    """Asks the BLACKBAY license server (the store's delivery server) and turns its answer into the shape the rest of this file uses."""
+    ans = net.get(PRO_URL + "/license/status", params={"key": key}, retries=1)
+    if not isinstance(ans, dict) or not ans.get("valid"):
+        reason = (ans or {}).get("reason") or (ans or {}).get("error") if isinstance(ans, dict) else ""
+        return {"valid": False, "reason": str(reason or "This license code is not valid.")}
+    code = str(ans.get("code") or "")
+    if code and not code.upper().startswith(LICENSE_PREFIX):       # a real BLACKBAY license, but for another product
+        return {"valid": False, "reason": "This license code is for another BLACKBAY product, not Iris Pro."}
+    if ans.get("active") is False:
+        return {"valid": False, "reason": "This Iris Pro license has ended. Renew it from your Customer page on blackbaymarket.com."}
+    out = dict(ans)
+    if not out.get("expires"):                                     # a one-time license never ends: no date
+        out["expires"] = None if ans.get("lifetime") else (str(ans.get("until") or "")[:10] or None)
+    return out
 
 
 def release_device(key: str) -> None:
@@ -227,6 +235,8 @@ def is_pro() -> bool:
 
 def ai_ready() -> bool:
     """True when the chat can use the hosted AI: an active license whose allowance is not used up."""
+    if not HOSTED_AI:
+        return False
     st = cached_status()
     ai = st.get("ai") or {}
     return bool(st["active"] and ai.get("enabled", True) and not ai.get("exhausted"))
