@@ -61,13 +61,13 @@ HELP = {
         "extra": "Iris signs each request on this computer. The private key never leaves it.",
     },
     "pro": {
-        "what": "Your Iris Pro license. It removes the account limit, lets the chat work without your own Claude key (the advanced Iris AI, Claude Sonnet 5.5, included within a monthly allowance), unlocks DeFi data and gives early access.",
-        "steps": ["Buy Iris Pro on the Iris website. The license key arrives in your purchase email.",
+        "what": "Your Iris Pro license. It unlocks every connection, removes the account limit, lets you use the advanced AI model (Claude Sonnet 5.5) with your own Claude key, unlocks DeFi data and gives early access.",
+        "steps": ["Buy Iris Pro on blackbaymarket.com. It is one payment, not a subscription. The license code arrives in your purchase email.",
                   "Paste the key here and press SAVE & LOCK.",
-                  "Press TEST. It should say Pro is active and show how much of this month's AI allowance is left.",
-                  "If you also saved your own Claude key, Iris uses your key first, so the Pro allowance is kept for when you need it."],
-        "permissions": "The license key only unlocks features. It cannot read your accounts and it is never sent anywhere except the Iris Pro server.",
-        "extra": "Pro keeps working for 7 days if you are offline. Your balances and keys never go to the Pro server; only your chat messages do, when you use Iris AI included.",
+                  "Press TEST. It should say Pro is active.",
+                  "For the chat, save your own Claude key in the Claude AI card. With Pro you can pick the advanced model there."],
+        "permissions": "The license key only unlocks features. It cannot read your accounts and it is never sent anywhere except the BLACKBAY license server.",
+        "extra": "Pro keeps working for 7 days if you are offline. Your balances, keys and chat messages never go to that server: it only checks the license.",
     },
     "finnhub": {
         "what": "Optional. A free Finnhub key gives steadier US stock prices. Without it Iris uses Yahoo Finance's public prices for stocks and commodities.",
@@ -78,7 +78,7 @@ HELP = {
         "extra": "The free plan allows about 60 requests a minute. Commodities and non-US shares still come from Yahoo.",
     },
     "anthropic": {
-        "what": "With Iris Pro you do NOT need this: the advanced Iris AI is included. Otherwise this key lets the Iris chat (the box at the bottom) talk to Claude. Iris sends your question plus the numbers it reads from your dashboard, and Claude answers in plain words.",
+        "what": "This key lets the Iris chat (the box at the bottom) talk to Claude. Iris sends your question plus the numbers it reads from your dashboard, and Claude answers in plain words.",
         "steps": ["Go to console.anthropic.com and sign in (a Claude.ai chat subscription is separate from API access).",
                   "Open Settings, then API keys, then Create key. Copy it right away; it starts with sk-ant-.",
                   "Add a few dollars of credit under Billing. Short questions cost a fraction of a cent each.",

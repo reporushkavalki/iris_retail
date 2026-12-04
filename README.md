@@ -61,7 +61,7 @@ Iris is free to download. The free plan is small on purpose, four things:
 
 Together the free plan connects up to **5 accounts**. Everything else is listed in Connections with a 🔒 and the PRO tag: Binance, Bybit, OKX, MEXC, Bitget, KuCoin, Gate.io, Alpaca (US stocks broker), Trading 212, Coinbase (all beta), social accounts (YouTube, Instagram, X, Telegram, Discord) and the advanced keys.
 
-**Iris Pro** unlocks every connection, removes the account limit, includes the **advanced Iris AI** (Claude Sonnet 5.5; the chat works without any Claude key, within a monthly allowance), DeFi data (yields and protocol sizes) and gives early access plus the Inner Circle. Price: **$19.99 a month or $179 a year**. One license works on 2 devices. When the monthly AI runs out you can buy an AI pack inside the app. Paste the license key under **Connections > Iris Pro**. Connections you saved before stay working. Your own Claude key, if you add one, is always used first.
+**Iris Pro** unlocks every connection, removes the account limit, lets you pick the **advanced AI model** (Claude Sonnet 5.5) for the chat, which always runs on your own Claude key, DeFi data (yields and protocol sizes) and gives early access plus the Inner Circle. Price: **$49.90, one payment, no subscription**, on [blackbaymarket.com](https://blackbaymarket.com/#iris). Paste the license code under **Connections > Iris Pro**. Connections you saved before stay working.
 
 ---
 
@@ -207,4 +207,3 @@ The **★ JOIN INNER CIRCLE** button in the header (next to README and Connectio
 
 Iris is a viewing tool, not financial advice. Numbers come from third-party APIs and best-effort market prices and may be delayed, incomplete or wrong; check important figures on the exchange itself. Use at your own risk. MIT licensed (see `LICENSE`).
 
-**Sponsored by** [chartinginteractive.io](https://promo.chartinginteractive.io) // [solanasniper.ai](https://solanasniper.ai)

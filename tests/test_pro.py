@@ -37,7 +37,10 @@ def server(monkeypatch, answer):
         if isinstance(answer, Exception):
             raise answer
         return answer
+    def fake_get(url, **kw):
+        return fake_post(url, json=kw.get("params"))
     monkeypatch.setattr(pro.net, "post", fake_post)
+    monkeypatch.setattr(pro.net, "get", fake_get)
     return calls
 
 
@@ -56,6 +59,7 @@ def test_free_by_default_and_no_network_without_a_key(monkeypatch):
 
 
 def test_valid_license_makes_pro_and_is_remembered_on_disk(monkeypatch):
+    monkeypatch.setattr(pro, "HOSTED_AI", True)     # the old "AI included" relay: off by default, still covered here
     save_key()
     calls = server(monkeypatch, GOOD)
     st = pro.refresh()
@@ -100,6 +104,7 @@ def test_the_key_never_reaches_the_browser(monkeypatch):
 
 
 def test_saving_the_license_in_connections_checks_it_at_once(monkeypatch):
+    monkeypatch.setattr(pro, "HOSTED_AI", True)     # the old "AI included" relay: off by default, still covered here
     calls = server(monkeypatch, GOOD)
     r = client.post("/api/connections/pro", json={"values": {"license_key": KEY}})
     assert r.status_code == 200 and calls
@@ -193,6 +198,7 @@ def test_own_claude_key_is_used_before_the_hosted_ai(monkeypatch):
 
 
 def test_hosted_ai_is_used_without_own_key(monkeypatch):
+    monkeypatch.setattr(pro, "HOSTED_AI", True)     # the old "AI included" relay: off by default, still covered here
     save_key()
     server(monkeypatch, GOOD)
     pro.refresh()
@@ -210,6 +216,7 @@ def test_hosted_client_points_at_the_pro_server_with_the_license_as_key():
 
 
 def test_exhausted_allowance_falls_back_to_the_guide(monkeypatch):
+    monkeypatch.setattr(pro, "HOSTED_AI", True)     # the old "AI included" relay: off by default, still covered here
     save_key()
     server(monkeypatch, {**GOOD, "ai": {"enabled": True, "used_pct": 100, "exhausted": True, "resets": "2026-11-01"}})
     pro.refresh()
@@ -219,6 +226,7 @@ def test_exhausted_allowance_falls_back_to_the_guide(monkeypatch):
 
 
 def test_allowance_message_reaches_the_chat_and_the_question_is_dropped(monkeypatch):
+    monkeypatch.setattr(pro, "HOSTED_AI", True)     # the old "AI included" relay: off by default, still covered here
     save_key()
     server(monkeypatch, GOOD)
     pro.refresh()
@@ -232,6 +240,7 @@ def test_allowance_message_reaches_the_chat_and_the_question_is_dropped(monkeypa
 
 
 def test_license_refused_by_the_ai_server(monkeypatch):
+    monkeypatch.setattr(pro, "HOSTED_AI", True)     # the old "AI included" relay: off by default, still covered here
     save_key()
     server(monkeypatch, GOOD)
     pro.refresh()
@@ -252,6 +261,7 @@ def test_errors_of_your_own_key_are_not_rewritten(monkeypatch):
 
 
 def test_connection_test_for_pro(monkeypatch):
+    monkeypatch.setattr(pro, "HOSTED_AI", True)     # the old "AI included" relay: off by default, still covered here
     save_key()
     server(monkeypatch, GOOD)
     r = client.post("/api/connections/pro/test").json()
@@ -312,15 +322,6 @@ def test_free_plan_chats_with_haiku_and_pro_may_choose(monkeypatch):
     assert pro.own_key_model() == "claude-opus-5-5"             # Pro: their choice
 
 
-def test_the_license_check_says_which_device_this_is(monkeypatch):
-    sent = []
-    monkeypatch.setattr(pro.net, "post", lambda url, **kw: sent.append((url, kw.get("headers"))) or GOOD)
-    save_key()
-    pro.refresh()
-    dev = sent[0][1]["x-iris-device"]
-    assert len(dev) == 32 and dev == pro.device_id() and KEY not in dev
-    assert pro.hosted_client().default_headers.get("x-iris-device") == dev
-
 
 def test_removing_the_license_frees_this_device(monkeypatch):
     sent = []
@@ -340,15 +341,29 @@ def test_buy_more_ai_opens_the_stripe_page(monkeypatch):
     assert calls[-1] == (pro.PRO_URL + "/stripe/pack", {"key": KEY})
 
 
-def test_a_full_device_list_shows_the_servers_reason(monkeypatch):
-    def refuse(url, **kw):
-        raise net.ApiError("HTTP 403: {\"valid\":false")
 
-    class R:
-        def json(self):
-            return {"valid": False, "reason": "This license is already in use on 2 devices (the limit is 2)."}
-    monkeypatch.setattr(pro.net, "post", refuse)
-    monkeypatch.setattr(pro.net._client, "post", lambda *a, **kw: R())
+def test_the_chat_needs_your_own_claude_key_even_with_pro(monkeypatch):
+    """Default build: Iris never pays for the AI. A Pro license alone does not make the chat answer; an own key does, with the chosen model."""
+    server(monkeypatch, GOOD)
     save_key()
+    assert pro.status(force=True)["active"] is True
+    assert pro.status()["ai"] is None and pro.ai_ready() is False
+    with pytest.raises(PermissionError):
+        agent.Iris()._client_for_key()
+    vault.save("anthropic", {"api_key": "sk-ant-test"})
+    _, model, hosted = agent.Iris()._client_for_key()
+    assert hosted is False and model == pro.PRO_DEFAULT_MODEL
+
+
+def test_a_store_license_is_understood(monkeypatch):
+    save_key()
+    server(monkeypatch, {"valid": True, "active": True, "code": "IRP", "lifetime": True})
     st = pro.refresh()
-    assert not st["active"] and "2 devices" in st["reason"]
+    assert st["plan"] == "pro" and st["active"] and st["expires"] is None
+    server(monkeypatch, {"valid": True, "active": True, "code": "TP", "lifetime": True})
+    st = pro.refresh()
+    assert st["plan"] == "free" and "another BLACKBAY product" in st["reason"]
+    server(monkeypatch, {"valid": True, "active": False, "code": "IRY", "until": "2026-01-01T00:00:00.000Z"})
+    assert pro.refresh()["plan"] == "free"
+    server(monkeypatch, {"valid": False, "active": False, "error": "This license code is not valid."})
+    assert "not valid" in pro.refresh()["reason"]

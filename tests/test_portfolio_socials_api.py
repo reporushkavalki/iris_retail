@@ -220,10 +220,11 @@ def test_help_page_readme_and_docs_routes():
     assert client.get("/docs/dashboard.png").status_code == 200
 
 
-def test_sponsor_links_are_present():
+def test_no_sponsor_row_and_help_link_stays():
+    """The "sponsored by" row was removed (Dec 2026): the dashboard and the help page must not bring it back."""
     html = client.get("/").text
-    for url in ("https://promo.chartinginteractive.io", "https://solanasniper.ai"):
-        assert url in html
+    for page in (html, client.get("/help").text):
+        assert "SPONSORED BY" not in page and "promo.chartinginteractive.io" not in page
     assert "/help" in html
 
 

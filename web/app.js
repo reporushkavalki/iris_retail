@@ -554,7 +554,7 @@ function lockedCard(p) {      // a Pro-only connection on the free plan: listed,
 function providerCard(p) {
   if (p.needs_pro) return lockedCard(p);
   const saved = p.fields.some(f => f.set), L = p.locked;
-  const hosted = p.id === 'anthropic' && !p.configured && CONN && CONN.pro && CONN.pro.active;    // Pro and no own key: the included Iris AI is answering
+  const hosted = p.id === 'anthropic' && !p.configured && CONN && CONN.pro && CONN.pro.active && CONN.pro.ai;    // only when the Pro server offers a hosted AI (it does not now): Pro and no own key: the included Iris AI is answering
   const pill = hosted ? '<span class="pill on">IRIS AI ACTIVE</span>' : `<span class="pill ${p.configured ? 'on' : ''}">${p.configured ? 'CONNECTED' : 'NOT SET'}</span>`;
   const blurb = hosted ? 'You do not need to fill this in: the advanced Iris AI is included with your Pro plan and already answers in the chat. Add your own Claude key only if you prefer to use yours (it is then always used first, and you choose the model).' : p.blurb;
   const fields = p.fields.map(f => {
@@ -580,18 +580,18 @@ function proStatusHtml(P) {
     const paused = ai.reason === 'month' ? `This month's Iris AI is used up (resets ${esc(ai.resets || '')}).` : (ai.paused ? `Today's Iris AI is used up. It continues tomorrow, so the month lasts all month.` : '');
     const buy = typeof ai.pack_price_usd === 'number' ? `<div class="cbtn"><button type="button" data-act="buyai">BUY MORE AI ($${ai.pack_price_usd.toFixed(2)})</button></div>
       <div class="hint">An AI pack works at once, is used only after your monthly allowance and never expires.</div>` : '';
-    return `<div class="probox on"><div class="prow"><span class="pill on">PRO ACTIVE</span>${P.expires ? `<span class="hint">renews / ends ${esc(P.expires)}</span>` : ''}${P.offline ? '<span class="hint">offline: using the last check</span>' : ''}${dv.max ? `<span class="hint">devices: ${dv.used || 1} of ${dv.max}</span>` : ''}</div>
-      <div class="hint">No limit on accounts. ${used === null ? 'The advanced Iris AI is included.' : `Advanced Iris AI included: ${used}% of this month's allowance used${ai.resets ? ' (resets ' + esc(ai.resets) + ')' : ''}.`}</div>
+    return `<div class="probox on"><div class="prow"><span class="pill on">PRO ACTIVE</span>${P.expires ? `<span class="hint">valid until ${esc(P.expires)}</span>` : ''}${P.offline ? '<span class="hint">offline: using the last check</span>' : ''}${dv.max ? `<span class="hint">devices: ${dv.used || 1} of ${dv.max}</span>` : ''}</div>
+      <div class="hint">No limit on accounts. ${used === null ? 'Every connection is unlocked.' : `Advanced Iris AI included: ${used}% of this month's allowance used${ai.resets ? ' (resets ' + esc(ai.resets) + ')' : ''}.`}</div>
       ${used === null ? '' : `<div class="allowbar"><i style="width:${used}%"></i></div>`}
       ${day === null ? '' : `<div class="hint">Today: ${day}% of the daily share used.${pack ? ` AI pack left: $${pack.toFixed(2)}.` : ''}</div><div class="allowbar"><i style="width:${day}%"></i></div>`}
       ${paused ? `<div class="hint neg">${paused}</div>` : ''}${buy}
-      <div class="hint">Your own Claude key, if you save one below, is always used first.</div></div>`;
+      <div class="hint">${P.ai ? 'Your own Claude key, if you save one below, is always used first.' : 'The chat runs on your own Claude key (the Claude AI card below). With Pro you can choose the advanced model there.'}</div></div>`;
   }
   const lim = P.free_account_limit || 5;
   return `<div class="probox"><div class="prow"><span class="pill">FREE PLAN</span><span class="hint">${P.accounts_used || 0} of ${lim} accounts used (exchanges, wallets and stock accounts together)</span></div>
     ${P.has_key && P.reason ? `<div class="hint neg">${esc(P.reason)}</div>` : ''}
     <div class="hint"><b>Free plan:</b> Claude AI (Haiku 5.5) with your own key, one exchange (Kraken), wallets, stocks &amp; commodities. Everything marked 🔒 below is Pro.</div>
-    <div class="hint"><b>Iris Pro:</b> all connections unlocked (more exchanges, brokers, socials), no account limit, the <b>advanced Iris AI</b> (Claude Sonnet 5.5, no key needed), DeFi data, early access and the Inner Circle. $19.99 a month or $179 a year.${P.upgrade_url ? ` <a href="${esc(P.upgrade_url)}" target="_blank" rel="noopener noreferrer">Get Iris Pro ↗</a>` : ''}</div></div>`;
+    <div class="hint"><b>Iris Pro:</b> all connections unlocked (more exchanges, brokers, socials), no account limit, the <b>advanced AI model</b> (Claude Sonnet 5.5, with your own Claude key), DeFi data, early access and the Inner Circle.${P.upgrade_url ? ` <a href="${esc(P.upgrade_url)}" target="_blank" rel="noopener noreferrer">Get Iris Pro ↗</a>` : ''}</div></div>`;
 }
 function stockRow(a) {
   const L = a.locked, n = a.items.length;
