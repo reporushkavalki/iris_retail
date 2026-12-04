@@ -19,11 +19,11 @@ _RO = "Create the key as READ-ONLY (no trading, no withdrawals) and, if the exch
 PROVIDERS = [
     # ---- Iris Pro ----
     {"id": "pro", "group": "pro", "title": "Iris Pro license", "link": UPGRADE_URL,
-     "blurb": "Paste the license key from your purchase email. Pro: every connection unlocked, no limit on accounts, the advanced Iris AI included (no Claude key needed), early access and the Inner Circle.",
-     "fields": [field("license_key", "License key", placeholder="IRIS-XXXX-XXXX-XXXX-XXXX")]},
+     "blurb": "Paste the license key from your purchase email. Pro: every connection unlocked, no limit on accounts, the advanced AI model with your own Claude key, early access and the Inner Circle.",
+     "fields": [field("license_key", "License key", placeholder="IRP-XXXXX-XXXXX-XXXXX")]},
     # ---- AI ----
     {"id": "anthropic", "group": "ai", "title": "Claude AI (your own key)", "link": "https://console.anthropic.com/settings/keys",
-     "blurb": "WITH IRIS PRO YOU NEED NO KEY: the advanced Iris AI is included. This card is for the free plan (your own Anthropic key, chat with Claude Haiku 5.5) or for Pro users who prefer their own key. Your key stays on this computer and is only sent to Anthropic.",
+     "blurb": "The Iris chat runs on your own Anthropic key: you pay Anthropic directly for what you use, usually a fraction of a cent per question. Free plan: Claude Haiku 5.5. Iris Pro: you choose the model, including the advanced Claude Sonnet 5.5. Your key stays on this computer and is only sent to Anthropic.",
      "fields": [field("api_key", "Anthropic API key", placeholder="sk-ant-..."),
                 field("model", "Model", secret=False, required=False, default="claude-sonnet-5-5",
                       options=["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"],
